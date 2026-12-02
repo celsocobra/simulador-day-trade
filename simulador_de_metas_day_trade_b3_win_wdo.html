@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Metas Day Trade B3 - WIN & WDO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interativos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilização customizada para inputs range (sliders) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #10b981;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #34d399;
+        }
+
+        /* Estilo específico para slider azul/âmbar quando necessário */
+        .slider-blue::-webkit-slider-thumb {
+            background-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .slider-blue::-webkit-slider-thumb:hover {
+            background-color: #60a5fa;
+        }
+
+        /* Esconder setas de input number */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Navbar / Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        B3 Meta<span class="text-emerald-400">Trader</span>
+                        <span class="hidden sm:inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">BM&F Futuros</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Simulador de Consistência e Projeção Financeira</p>
+                </div>
+            </div>
+
+            <!-- Botões Rápidos de Presets -->
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400 hidden md:inline mr-1">Metas Rápidas:</span>
+                <button onclick="applyPreset(2000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+                    R$ 2k/mês
+                </button>
+                <button onclick="applyPreset(5000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+                    R$ 5k/mês
+                </button>
+                <button onclick="applyPreset(10000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition">
+                    R$ 10k/mês
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            
+            <!-- COLUNA ESQUERDA: Controles Interativos (5 colunas em telas grandes) -->
+            <div class="lg:col-span-5 space-y-5">
+                
+                <!-- Card Principal de Parâmetros -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    
+                    <!-- 1. Seletor de Ativo -->
+                    <div class="mb-6">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+                            1. Escolha o Ativo Futuro
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5 p-1 bg-slate-950 rounded-xl border border-slate-800">
+                            <button id="btn-win" onclick="setAsset('WIN')" class="flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-900/40">
+                                <span class="flex items-center gap-1.5">
+                                    Mini Índice <span class="font-mono text-xs opacity-90">(WIN)</span>
+                                </span>
+                                <span class="text-[11px] font-normal opacity-85 mt-0.5">R$ 0,20 por ponto</span>
+                            </button>
+                            <button id="btn-wdo" onclick="setAsset('WDO')" class="flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900">
+                                <span class="flex items-center gap-1.5">
+                                    Mini Dólar <span class="font-mono text-xs opacity-90">(WDO)</span>
+                                </span>
+                                <span class="text-[11px] font-normal opacity-75 mt-0.5">R$ 10,00 por ponto</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modo de Cálculo (Por Pontos vs Por Meta R$) -->
+                    <div class="mb-6 bg-slate-950/60 border border-slate-800/90 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                Cálculo Reverso: Qual sua Meta Mensal?
+                            </span>
+                            <span class="text-[10px] text-slate-500 uppercase font-mono">Opcional</span>
+                        </div>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-slate-400 font-mono text-sm">R$</span>
+                            <input type="number" id="input-target-monthly" placeholder="Ex: 5000 (Calcula pontos auto)" 
+                                   oninput="handleReverseGoal(this.value)"
+                                   class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-lg py-2 pl-9 pr-16 text-sm font-mono text-white placeholder-slate-500 focus:outline-none transition">
+                            <button onclick="clearReverseGoal()" id="btn-clear-goal" class="hidden absolute right-2 text-xs text-slate-400 hover:text-white bg-slate-800 px-2 py-1 rounded">
+                                Limpar
+                            </button>
+                        </div>
+                        <p id="reverse-hint" class="text-[11px] text-slate-400 mt-1.5">
+                            Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.
+                        </p>
+                    </div>
+
+                    <!-- 2. Quantidade de Contratos -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="input-contracts" class="text-sm font-medium text-slate-200 flex items-center gap-1.5">
+                                Quantidade de Contratos
+                            </label>
+                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-emerald-500">
+                                <input type="number" id="input-contracts" min="1" max="100" value="2" 
+                                       oninput="syncContracts(this.value)"
+                                       class="w-12 bg-transparent text-right font-mono font-bold text-emerald-400 text-sm focus:outline-none">
+                                <span class="text-xs text-slate-500 ml-1.5 font-mono">cts</span>
+                            </div>
+                        </div>
+                        <input type="range" id="slider-contracts" min="1" max="50" value="2" 
+                               oninput="syncContracts(this.value)" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+                            <span>1 ct</span>
+                            <span>10 cts</span>
+                            <span>25 cts</span>
+                            <span>50+ cts</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Pontos Médios Líquidos por Dia -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="input-points" class="text-sm font-medium text-slate-200">
+                                Meta de Pontos / Dia
+                            </label>
+                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-emerald-500">
+                                <input type="number" id="input-points" min="1" max="2000" step="5" value="150" 
+                                       oninput="syncPoints(this.value, true)"
+                                       class="w-16 bg-transparent text-right font-mono font-bold text-emerald-400 text-sm focus:outline-none">
+                                <span class="text-xs text-slate-500 ml-1.5 font-mono">pts</span>
+                            </div>
+                        </div>
+                        <input type="range" id="slider-points" min="10" max="1000" step="5" value="150" 
+                               oninput="syncPoints(this.value, true)" class="w-full">
+                        <div id="points-scale-labels" class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+                            <span>10 pts</span>
+                            <span>250 pts</span>
+                            <span>500 pts</span>
+                            <span>1000 pts</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Dias Operados no Mês -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="input-days" class="text-sm font-medium text-slate-200">
+                                Dias Operados no Mês
+                            </label>
+                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-blue-500">
+                                <input type="number" id="input-days" min="1" max="23" value="20" 
+                                       oninput="syncDays(this.value)"
+                                       class="w-10 bg-transparent text-right font-mono font-bold text-blue-400 text-sm focus:outline-none">
+                                <span class="text-xs text-slate-500 ml-1.5 font-mono">dias</span>
+                            </div>
+                        </div>
+                        <input type="range" id="slider-days" min="1" max="22" value="20" 
+                               oninput="syncDays(this.value)" class="w-full slider-blue">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+                            <span>1 dia</span>
+                            <span>10 dias</span>
+                            <span>15 dias</span>
+                            <span>22 dias úteis</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Custos Operacionais (Taxas B3 + Corretagem) -->
+                    <div class="pt-4 border-t border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-medium text-slate-200 block">Descontar Taxas B3 / Custos</span>
+                                <span class="text-xs text-slate-400" id="cost-description">Emolumentos + Registro (~R$ 0,50/ct giro)</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-costs" checked onchange="calculateAll()" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div id="cost-config-box" class="mt-3 flex items-center justify-between bg-slate-950/70 px-3 py-2 rounded-lg border border-slate-800/80">
+                            <span class="text-xs text-slate-400">Custo médio por contrato (compra+venda):</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-xs text-slate-500 font-mono">R$</span>
+                                <input type="number" id="input-cost-per-contract" value="0.50" step="0.05" min="0" 
+                                       oninput="calculateAll()"
+                                       class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-right font-mono text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Dica de Gerenciamento de Risco -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-xs text-slate-400 leading-relaxed">
+                        <strong class="text-slate-200 block mb-0.5">Visão de Consistência:</strong>
+                        Os pontos diários representam sua <span class="text-slate-200">média líquida</span> (ganhos menos perdas). Por exemplo, se você ganha +300 pts em 3 dias e perde -150 pts em 1 dia, sua média líquida é de 187,5 pts/dia.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- COLUNA DIREITA: Resultados, Gráficos e Matriz (7 colunas em telas grandes) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Cards de Resultados em Tempo Real -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <!-- Card: Ganho Diário -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden group hover:border-slate-700 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Meta Financeira Diária</span>
+                            <span id="badge-tick-value" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                R$ 0,40 / pt
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <h2 id="res-daily" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">
+                                R$ 59,00
+                            </h2>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-xs">
+                            <span id="res-daily-gross" class="text-slate-400 font-mono">Bruto: R$ 60,00</span>
+                            <span id="res-daily-points-summary" class="text-emerald-400 font-medium">150 pts × 2 cts</span>
+                        </div>
+                    </div>
+
+                    <!-- Card: Ganho Mensal (Destaque Principal) -->
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-emerald-500/40 rounded-2xl p-5 relative overflow-hidden shadow-lg shadow-emerald-950/20">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Resultado Mensal Líquido</span>
+                            <span id="badge-days" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                                20 pregões
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <h2 id="res-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
+                                R$ 1.180,00
+                            </h2>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-xs">
+                            <span id="res-monthly-gross" class="text-slate-400 font-mono">Bruto: R$ 1.200,00</span>
+                            <span id="res-monthly-costs" class="text-rose-400/90 font-mono">-R$ 20,00 taxas</span>
+                        </div>
+                    </div>
+
+                    <!-- Card: Ganho Anual (12 Meses) -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Acumulado em 1 Ano (12m)</span>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                Mão Fixa
+                            </span>
+                        </div>
+                        <h2 id="res-yearly" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">
+                            R$ 14.160,00
+                        </h2>
+                        <p id="res-yearly-points" class="text-xs text-slate-400 mt-2 font-mono">
+                            Total de 36.000 pontos no ano
+                        </p>
+                    </div>
+
+                    <!-- Card: Potencial com Escalonamento -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Com Escalonamento (+1 ct/trim)</span>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                                Juros Compostos
+                            </span>
+                        </div>
+                        <h2 id="res-yearly-scaled" class="text-2xl sm:text-3xl font-extrabold font-mono text-purple-300 tracking-tight">
+                            R$ 24.780,00
+                        </h2>
+                        <p id="res-scaled-desc" class="text-xs text-slate-400 mt-2">
+                            Aumentando +1 contrato a cada 3 meses
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Gráfico Interativo de Evolução em 12 Meses -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Projeção de Acúmulo de Capital (12 Meses)</h3>
+                            <p class="text-xs text-slate-400">Comparativo entre manter a mão fixa vs. aumentar contratos gradualmente</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="flex items-center gap-1.5 text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Mão Fixa
+                            </span>
+                            <span class="flex items-center gap-1.5 text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Escalonando
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative h-64 w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabela de Sensibilidade Rápida -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                Matriz de Referência Rápida (<span id="matrix-asset-label" class="text-emerald-400">WIN</span>)
+                            </h3>
+                            <p class="text-xs text-slate-400">Ganho <strong class="text-slate-300">Mensal Líquido</strong> cruzando Contratos × Pontos/Dia (clique em qualquer célula para aplicar)</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr id="matrix-header" class="border-b border-slate-800 text-[11px] font-mono uppercase text-slate-400">
+                                    <!-- Preenchido via JS -->
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-body" class="divide-y divide-slate-800/60 text-xs font-mono">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Lógica da Aplicação -->
+    <script>
+        // Configurações dos Ativos da B3
+        const ASSETS = {
+            WIN: {
+                code: 'WIN',
+                name: 'Mini Índice',
+                pointValue: 0.20,      // R$ 0,20 por ponto
+                defaultPoints: 150,
+                minPoints: 10,
+                maxPoints: 1000,
+                stepPoints: 5,
+                defaultCost: 0.50,     // Emolumentos + Registro B3 ida e volta estimado
+                scaleLabels: ['10 pts', '250 pts', '500 pts', '1000 pts'],
+                matrixPoints: [50, 100, 150, 250, 400],
+                matrixContracts: [1, 2, 5, 10, 20]
+            },
+            WDO: {
+                code: 'WDO',
+                name: 'Mini Dólar',
+                pointValue: 10.00,     // R$ 10,00 por ponto
+                defaultPoints: 5,
+                minPoints: 0.5,
+                maxPoints: 40,
+                stepPoints: 0.5,
+                defaultCost: 2.20,     // Emolumentos + Registro B3 ida e volta estimado no dólar
+                scaleLabels: ['0.5 pt', '10 pts', '20 pts', '40 pts'],
+                matrixPoints: [2, 5, 8, 12, 20],
+                matrixContracts: [1, 2, 5, 10, 20]
+            }
+        };
+
+        // Estado atual do simulador
+        let state = {
+            asset: 'WIN',
+            contracts: 2,
+            points: 150,
+            days: 20,
+            includeCosts: true,
+            costPerContract: 0.50,
+            reverseGoalActive: false
+        };
+
+        let chartInstance = null;
+
+        // Formatador de Moeda Brasileira (BRL)
+        const formatBRL = (value) => {
+            return value.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        };
+
+        // Formatador de Números
+        const formatNum = (value, decimals = 0) => {
+            return value.toLocaleString('pt-BR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        };
+
+        // Alternar entre WIN e WDO
+        function setAsset(assetCode) {
+            state.asset = assetCode;
+            const cfg = ASSETS[assetCode];
+
+            // Atualiza visual dos botões
+            const btnWin = document.getElementById('btn-win');
+            const btnWdo = document.getElementById('btn-wdo');
+
+            if (assetCode === 'WIN') {
+                btnWin.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-900/40";
+                btnWdo.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900";
+            } else {
+                btnWdo.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-900/40";
+                btnWin.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900";
+            }
+
+            // Atualiza limites do slider e input de pontos
+            const sliderPoints = document.getElementById('slider-points');
+            const inputPoints = document.getElementById('input-points');
+            
+            sliderPoints.min = cfg.minPoints;
+            sliderPoints.max = cfg.maxPoints;
+            sliderPoints.step = cfg.stepPoints;
+            inputPoints.min = cfg.minPoints;
+            inputPoints.step = cfg.stepPoints;
+
+            // Atualiza labels de escala
+            const labelsContainer = document.getElementById('points-scale-labels');
+            labelsContainer.innerHTML = cfg.scaleLabels.map(l => `<span>${l}</span>`).join('');
+
+            // Atualiza custo padrão sugerido para o ativo
+            state.costPerContract = cfg.defaultCost;
+            document.getElementById('input-cost-per-contract').value = cfg.defaultCost.toFixed(2);
+            document.getElementById('cost-description').textContent = `Emolumentos + Registro (~${formatBRL(cfg.defaultCost)}/ct giro)`;
+
+            // Se houver meta reversa digitada, recalcula pontos para o novo ativo; senão usa padrão
+            const reverseInput = document.getElementById('input-target-monthly').value;
+            if (reverseInput && parseFloat(reverseInput) > 0) {
+                handleReverseGoal(reverseInput);
+            } else {
+                syncPoints(cfg.defaultPoints, false);
+            }
+        }
+
+        // Sincronizar Contratos
+        function syncContracts(val) {
+            let num = parseInt(val);
+            if (isNaN(num) || num < 1) num = 1;
+            if (num > 500) num = 500;
+            
+            state.contracts = num;
+            document.getElementById('input-contracts').value = num;
+            document.getElementById('slider-contracts').value = Math.min(num, 50);
+
+            // Se modo reverso estiver ativo, recalcula os pontos necessários para a nova qtde de contratos
+            const reverseInput = document.getElementById('input-target-monthly').value;
+            if (reverseInput && parseFloat(reverseInput) > 0) {
+                handleReverseGoal(reverseInput);
+            } else {
+                calculateAll();
+            }
+        }
+
+        // Sincronizar Pontos
+        function syncPoints(val, clearReverse = false) {
+            const cfg = ASSETS[state.asset];
+            let num = parseFloat(val);
+            if (isNaN(num) || num < 0) num = 0;
+
+            state.points = num;
+            document.getElementById('input-points').value = num;
+            document.getElementById('slider-points').value = Math.min(num, cfg.maxPoints);
+
+            if (clearReverse) {
+                document.getElementById('input-target-monthly').value = '';
+                document.getElementById('btn-clear-goal').classList.add('hidden');
+                document.getElementById('reverse-hint').textContent = 'Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.';
+                document.getElementById('reverse-hint').className = 'text-[11px] text-slate-400 mt-1.5';
+            }
+
+            calculateAll();
+        }
+
+        // Sincronizar Dias
+        function syncDays(val) {
+            let num = parseInt(val);
+            if (isNaN(num) || num < 1) num = 1;
+            if (num > 23) num = 23;
+
+            state.days = num;
+            document.getElementById('input-days').value = num;
+            document.getElementById('slider-days').value = Math.min(num, 22);
+
+            const reverseInput = document.getElementById('input-target-monthly').value;
+            if (reverseInput && parseFloat(reverseInput) > 0) {
+                handleReverseGoal(reverseInput);
+            } else {
+                calculateAll();
+            }
+        }
+
+        // Cálculo Reverso: Usuário informa Meta Mensal em R$
+        function handleReverseGoal(targetMonthlyVal) {
+            const targetMonthly = parseFloat(targetMonthlyVal);
+            const clearBtn = document.getElementById('btn-clear-goal');
+            const hint = document.getElementById('reverse-hint');
+
+            if (isNaN(targetMonthly) || targetMonthly <= 0) {
+                clearBtn.classList.add('hidden');
+                hint.textContent = 'Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.';
+                hint.className = 'text-[11px] text-slate-400 mt-1.5';
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+
+            const cfg = ASSETS[state.asset];
+            const includeCosts = document.getElementById('toggle-costs').checked;
+            const costPerCt = includeCosts ? (parseFloat(document.getElementById('input-cost-per-contract').value) || 0) : 0;
+
+            // Meta diária líquida necessária
+            const requiredDailyNet = targetMonthly / state.days;
+            // Custo diário total
+            const dailyCost = state.contracts * costPerCt;
+            // Meta diária bruta necessária
+            const requiredDailyGross = requiredDailyNet + dailyCost;
+            // Valor financeiro de 1 ponto com a quantidade de contratos atual
+            const financialPerPoint = state.contracts * cfg.pointValue;
+
+            // Pontos necessários por dia
+            let requiredPoints = requiredDailyGross / financialPerPoint;
+            // Arredonda conforme o passo do ativo (0.5 para WDO, 1 ou 5 para WIN)
+            requiredPoints = state.asset === 'WDO' 
+                ? Math.ceil(requiredPoints * 2) / 2 
+                : Math.ceil(requiredPoints);
+
+            syncPoints(requiredPoints, false);
+
+            hint.innerHTML = `Para buscar <strong class="text-amber-300">${formatBRL(targetMonthly)}/mês</strong> com <strong class="text-white">${state.contracts} ct(s)</strong>, você precisa de <strong class="text-emerald-400">${formatNum(requiredPoints, state.asset === 'WDO' ? 1 : 0)} pts/dia</strong>.`;
+            hint.className = 'text-[11px] text-slate-300 mt-1.5';
+        }
+
+        function clearReverseGoal() {
+            document.getElementById('input-target-monthly').value = '';
+            document.getElementById('btn-clear-goal').classList.add('hidden');
+            document.getElementById('reverse-hint').textContent = 'Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.';
+            document.getElementById('reverse-hint').className = 'text-[11px] text-slate-400 mt-1.5';
+        }
+
+        // Aplicar presets rápidos do cabeçalho
+        function applyPreset(monthlyTarget) {
+            document.getElementById('input-target-monthly').value = monthlyTarget;
+            handleReverseGoal(monthlyTarget);
+        }
+
+        // Motor Principal de Cálculo e Atualização da UI
+        function calculateAll() {
+            const cfg = ASSETS[state.asset];
+            state.includeCosts = document.getElementById('toggle-costs').checked;
+            state.costPerContract = parseFloat(document.getElementById('input-cost-per-contract').value) || 0;
+
+            // Mostrar/esconder caixa de configuração de custo
+            const costBox = document.getElementById('cost-config-box');
+            costBox.style.opacity = state.includeCosts ? '1' : '0.4';
+            document.getElementById('input-cost-per-contract').disabled = !state.includeCosts;
+
+            // Cálculos Base
+            const tickTotalValue = state.contracts * cfg.pointValue;
+            const dailyGross = state.points * tickTotalValue;
+            const dailyCost = state.includeCosts ? (state.contracts * state.costPerContract) : 0;
+            const dailyNet = dailyGross - dailyCost;
+
+            const monthlyGross = dailyGross * state.days;
+            const monthlyCost = dailyCost * state.days;
+            const monthlyNet = dailyNet * state.days;
+
+            const yearlyNetFixed = monthlyNet * 12;
+            const yearlyPoints = state.points * state.days * 12;
+
+            // Cálculo com Escalonamento (+1 contrato a cada trimestre: M1-3: base, M4-6: +1, M7-9: +2, M10-12: +3)
+            let yearlyScaled = 0;
+            let monthlyArrayFixed = [];
+            let monthlyArrayScaled = [];
+            let accFixed = 0;
+            let accScaled = 0;
+
+            for (let m = 1; m <= 12; m++) {
+                // Mão fixa
+                accFixed += monthlyNet;
+                monthlyArrayFixed.push(accFixed);
+
+                // Escalonamento trimestral (+1 contrato a cada 3 meses)
+                const bonusContracts = Math.floor((m - 1) / 3);
+                const currentContracts = state.contracts + bonusContracts;
+                const mGross = state.points * (currentContracts * cfg.pointValue) * state.days;
+                const mCost = state.includeCosts ? (currentContracts * state.costPerContract * state.days) : 0;
+                const mNet = mGross - mCost;
+
+                accScaled += mNet;
+                monthlyArrayScaled.push(accScaled);
+            }
+            yearlyScaled = accScaled;
+
+            // Atualização dos Cards de Resultado
+            const ptsDecimals = state.asset === 'WDO' ? 1 : 0;
+            
+            document.getElementById('badge-tick-value').textContent = `${formatBRL(tickTotalValue)} / pt`;
+            document.getElementById('res-daily').textContent = formatBRL(dailyNet);
+            document.getElementById('res-daily').className = `text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${dailyNet >= 0 ? 'text-white' : 'text-rose-400'}`;
+            document.getElementById('res-daily-gross').textContent = `Bruto: ${formatBRL(dailyGross)}`;
+            document.getElementById('res-daily-points-summary').textContent = `${formatNum(state.points, ptsDecimals)} pts × ${state.contracts} ct${state.contracts > 1 ? 's' : ''}`;
+
+            document.getElementById('badge-days').textContent = `${state.days} pregões`;
+            document.getElementById('res-monthly').textContent = formatBRL(monthlyNet);
+            document.getElementById('res-monthly').className = `text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${monthlyNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('res-monthly-gross').textContent = `Bruto: ${formatBRL(monthlyGross)}`;
+            document.getElementById('res-monthly-costs').textContent = state.includeCosts ? `-${formatBRL(monthlyCost)} taxas` : 'Taxas isentas';
+
+            document.getElementById('res-yearly').textContent = formatBRL(yearlyNetFixed);
+            document.getElementById('res-yearly-points').textContent = `Total de ${formatNum(yearlyPoints, ptsDecimals)} pontos no ano`;
+
+            document.getElementById('res-yearly-scaled').textContent = formatBRL(yearlyScaled);
+            document.getElementById('res-scaled-desc').textContent = `Terminando o ano com ${state.contracts + 3} contratos`;
+
+            // Atualiza Gráfico e Matriz
+            updateChart(monthlyArrayFixed, monthlyArrayScaled);
+            updateSensitivityMatrix();
+        }
+
+        // Renderizar / Atualizar Gráfico Chart.js
+        function updateChart(dataFixed, dataScaled) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            const labels = ['Mês 1', 'Mês 2', 'Mês 3', 'Mês 4', 'Mês 5', 'Mês 6', 'Mês 7', 'Mês 8', 'Mês 9', 'Mês 10', 'Mês 11', 'Mês 12'];
+
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = dataFixed;
+                chartInstance.data.datasets[1].data = dataScaled;
+                chartInstance.update();
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Mão Fixa',
+                            data: dataFixed,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: '#0f172a',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Escalonando (+1 ct/trim)',
+                            data: dataScaled,
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.05)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: '#a855f7',
+                            pointBorderColor: '#0f172a',
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${formatBRL(context.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(30, 41, 59, 0.5)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                font: { family: 'JetBrains Mono', size: 11 }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(30, 41, 59, 0.5)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                font: { family: 'JetBrains Mono', size: 11 },
+                                callback: function(value) {
+                                    if (Math.abs(value) >= 1000) {
+                                        return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                                    }
+                                    return 'R$ ' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Atualizar Matriz de Sensibilidade (Contratos x Pontos)
+        function updateSensitivityMatrix() {
+            const cfg = ASSETS[state.asset];
+            document.getElementById('matrix-asset-label').textContent = `${cfg.name} (${cfg.code})`;
+
+            const headerEl = document.getElementById('matrix-header');
+            const bodyEl = document.getElementById('matrix-body');
+
+            // Cabeçalho: Pontos por dia
+            let headerHTML = `<th class="py-2.5 px-2 text-slate-500 font-semibold">Cts \\ Pts/Dia</th>`;
+            cfg.matrixPoints.forEach(pts => {
+                const isSelectedPts = Math.abs(state.points - pts) < 0.01;
+                headerHTML += `<th class="py-2.5 px-2 text-right ${isSelectedPts ? 'text-emerald-400 font-bold' : ''}">${pts} pts</th>`;
+            });
+            headerEl.innerHTML = headerHTML;
+
+            // Linhas: Contratos
+            let bodyHTML = '';
+            cfg.matrixContracts.forEach(cts => {
+                const isSelectedCts = state.contracts === cts;
+                bodyHTML += `<tr class="hover:bg-slate-800/40 transition">`;
+                bodyHTML += `<td class="py-2.5 px-2 font-semibold ${isSelectedCts ? 'text-emerald-400' : 'text-slate-300'}">${cts} ct${cts > 1 ? 's' : ''}</td>`;
+
+                cfg.matrixPoints.forEach(pts => {
+                    const gross = pts * (cts * cfg.pointValue) * state.days;
+                    const cost = state.includeCosts ? (cts * state.costPerContract * state.days) : 0;
+                    const net = gross - cost;
+
+                    const isExactMatch = isSelectedCts && Math.abs(state.points - pts) < 0.01;
+                    const cellClasses = isExactMatch 
+                        ? 'bg-emerald-500/20 text-emerald-300 font-bold ring-1 ring-emerald-500/50 rounded' 
+                        : (net > 0 ? 'text-slate-300 hover:text-emerald-400' : 'text-rose-400');
+
+                    bodyHTML += `
+                        <td onclick="applyMatrixCell(${cts}, ${pts})" 
+                            title="Clique para simular ${cts} contrato(s) fazendo ${pts} pts/dia"
+                            class="py-2.5 px-2 text-right cursor-pointer transition ${cellClasses}">
+                            ${formatBRL(net)}
+                        </td>`;
+                });
+
+                bodyHTML += `</tr>`;
+            });
+
+            bodyEl.innerHTML = bodyHTML;
+        }
+
+        // Aplicar valores ao clicar em uma célula da matriz
+        function applyMatrixCell(cts, pts) {
+            clearReverseGoal();
+            syncContracts(cts);
+            syncPoints(pts, true);
+        }
+
+        // Inicialização ao carregar a página
+        window.onload = function() {
+            setAsset('WIN');
+        };
+    </script>
+</body>
+</html>
