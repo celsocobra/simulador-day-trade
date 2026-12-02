@@ -1,903 +1,936 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Metas Day Trade B3 - WIN & WDO</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js para gráficos interativos -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Fonte Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            900: '#0f172a',
-                            950: '#090d16',
-                        }
-                    }
-                }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Metas Day Trade B3 - WIN & WDO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
             }
+          }
         }
-    </script>
-
-    <style>
-        /* Estilização customizada para inputs range (sliders) */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
-            cursor: pointer;
-        }
-
-        input[type="range"]::-webkit-slider-runnable-track {
-            height: 6px;
-            border-radius: 999px;
-            background: #1e293b;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            margin-top: -6px;
-            background-color: #10b981;
-            height: 18px;
-            width: 18px;
-            border-radius: 50%;
-            border: 2px solid #0f172a;
-            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background-color: #34d399;
-        }
-
-        /* Estilo específico para slider azul/âmbar quando necessário */
-        .slider-blue::-webkit-slider-thumb {
-            background-color: #3b82f6;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
-        }
-        .slider-blue::-webkit-slider-thumb:hover {
-            background-color: #60a5fa;
-        }
-
-        /* Esconder setas de input number */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-
-        /* Scrollbar estilizada */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      margin-top: -7px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #34d399;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .tab-active-win {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      border-color: #34d399;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+    }
+    .tab-active-wdo {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 pb-12">
 
-    <!-- Navbar / Header -->
-    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-                        B3 Meta<span class="text-emerald-400">Trader</span>
-                        <span class="hidden sm:inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">BM&F Futuros</span>
-                    </h1>
-                    <p class="text-xs text-slate-400 hidden sm:block">Simulador de Consistência e Projeção Financeira</p>
-                </div>
-            </div>
-
-            <!-- Botões Rápidos de Presets -->
-            <div class="flex items-center gap-2">
-                <span id="save-indicator" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md mr-1 transition-opacity duration-300">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    Salvo
-                </span>
-                <span class="text-xs text-slate-400 hidden md:inline mr-1">Metas Rápidas:</span>
-                <button onclick="applyPreset(2000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
-                    R$ 2k/mês
-                </button>
-                <button onclick="applyPreset(5000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
-                    R$ 5k/mês
-                </button>
-                <button onclick="applyPreset(10000)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition">
-                    R$ 10k/mês
-                </button>
-                <button onclick="resetDefaults()" title="Restaurar configurações padrão de WIN e WDO" class="p-1.5 text-xs font-medium rounded-lg bg-slate-800/80 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700/80 hover:border-rose-500/30 transition ml-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                </button>
-            </div>
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
         </div>
-    </header>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            B3 Meta Trader
+            <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">BM&F Futuros</span>
+          </h1>
+          <p class="text-xs text-slate-400">Simulador de Consistência e Projeção Financeira</p>
+        </div>
+      </div>
 
-    <!-- Conteúdo Principal -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-            
-            <!-- COLUNA ESQUERDA: Controles Interativos (5 colunas em telas grandes) -->
-            <div class="lg:col-span-5 space-y-5">
-                
-                <!-- Card Principal de Parâmetros -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                    
-                    <!-- 1. Seletor de Ativo -->
-                    <div class="mb-6">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
-                            1. Escolha o Ativo Futuro
-                        </label>
-                        <div class="grid grid-cols-2 gap-2.5 p-1 bg-slate-950 rounded-xl border border-slate-800">
-                            <button id="btn-win" onclick="setAsset('WIN')" class="flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-900/40">
-                                <span class="flex items-center gap-1.5">
-                                    Mini Índice <span class="font-mono text-xs opacity-90">(WIN)</span>
-                                </span>
-                                <span class="text-[11px] font-normal opacity-85 mt-0.5">R$ 0,20 por ponto</span>
-                            </button>
-                            <button id="btn-wdo" onclick="setAsset('WDO')" class="flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900">
-                                <span class="flex items-center gap-1.5">
-                                    Mini Dólar <span class="font-mono text-xs opacity-90">(WDO)</span>
-                                </span>
-                                <span class="text-[11px] font-normal opacity-75 mt-0.5">R$ 10,00 por ponto</span>
-                            </button>
-                        </div>
-                    </div>
+      <div class="flex items-center gap-2 sm:gap-3 text-xs flex-wrap">
+        <span id="save-indicator" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium transition-opacity duration-300 opacity-80">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          Salvo
+        </span>
+        <span class="text-slate-400 hidden md:inline">Metas Rápidas:</span>
+        <button onclick="applyQuickGoal(2000)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-medium">R$ 2k/mês</button>
+        <button onclick="applyQuickGoal(5000)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-medium">R$ 5k/mês</button>
+        <button onclick="applyQuickGoal(10000)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition font-medium">R$ 10k/mês</button>
+        <button onclick="resetAllConfigs()" title="Restaurar valores padrão de WIN e WDO" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 border border-slate-700 hover:border-rose-500/40 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-                    <!-- Modo de Cálculo (Por Pontos vs Por Meta R$) -->
-                    <div class="mb-6 bg-slate-950/60 border border-slate-800/90 rounded-xl p-3.5">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                                </svg>
-                                Cálculo Reverso: Qual sua Meta Mensal?
-                            </span>
-                            <span class="text-[10px] text-slate-500 uppercase font-mono">Opcional</span>
-                        </div>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3 text-slate-400 font-mono text-sm">R$</span>
-                            <input type="number" id="input-target-monthly" placeholder="Ex: 5000 (Calcula pontos auto)" 
-                                   oninput="handleReverseGoal(this.value)"
-                                   class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-lg py-2 pl-9 pr-16 text-sm font-mono text-white placeholder-slate-500 focus:outline-none transition">
-                            <button onclick="clearReverseGoal()" id="btn-clear-goal" class="hidden absolute right-2 text-xs text-slate-400 hover:text-white bg-slate-800 px-2 py-1 rounded">
-                                Limpar
-                            </button>
-                        </div>
-                        <p id="reverse-hint" class="text-[11px] text-slate-400 mt-1.5">
-                            Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.
-                        </p>
-                    </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-                    <!-- 2. Quantidade de Contratos -->
-                    <div class="mb-6">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="input-contracts" class="text-sm font-medium text-slate-200 flex items-center gap-1.5">
-                                Quantidade de Contratos
-                            </label>
-                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-emerald-500">
-                                <input type="number" id="input-contracts" min="1" max="100" value="2" 
-                                       oninput="syncContracts(this.value)"
-                                       class="w-12 bg-transparent text-right font-mono font-bold text-emerald-400 text-sm focus:outline-none">
-                                <span class="text-xs text-slate-500 ml-1.5 font-mono">cts</span>
-                            </div>
-                        </div>
-                        <input type="range" id="slider-contracts" min="1" max="50" value="2" 
-                               oninput="syncContracts(this.value)" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
-                            <span>1 ct</span>
-                            <span>10 cts</span>
-                            <span>25 cts</span>
-                            <span>50+ cts</span>
-                        </div>
-                    </div>
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                    <!-- 3. Pontos Médios Líquidos por Dia -->
-                    <div class="mb-6">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="input-points" class="text-sm font-medium text-slate-200">
-                                Meta de Pontos / Dia
-                            </label>
-                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-emerald-500">
-                                <input type="number" id="input-points" min="1" max="2000" step="5" value="150" 
-                                       oninput="syncPoints(this.value, true)"
-                                       class="w-16 bg-transparent text-right font-mono font-bold text-emerald-400 text-sm focus:outline-none">
-                                <span class="text-xs text-slate-500 ml-1.5 font-mono">pts</span>
-                            </div>
-                        </div>
-                        <input type="range" id="slider-points" min="10" max="1000" step="5" value="150" 
-                               oninput="syncPoints(this.value, true)" class="w-full">
-                        <div id="points-scale-labels" class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
-                            <span>10 pts</span>
-                            <span>250 pts</span>
-                            <span>500 pts</span>
-                            <span>1000 pts</span>
-                        </div>
-                    </div>
+      <!-- Left Panel: Controls -->
+      <div class="lg:col-span-5 space-y-5">
 
-                    <!-- 4. Dias Operados no Mês -->
-                    <div class="mb-6">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="input-days" class="text-sm font-medium text-slate-200">
-                                Dias Operados no Mês
-                            </label>
-                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-blue-500">
-                                <input type="number" id="input-days" min="1" max="23" value="20" 
-                                       oninput="syncDays(this.value)"
-                                       class="w-10 bg-transparent text-right font-mono font-bold text-blue-400 text-sm focus:outline-none">
-                                <span class="text-xs text-slate-500 ml-1.5 font-mono">dias</span>
-                            </div>
-                        </div>
-                        <input type="range" id="slider-days" min="1" max="22" value="20" 
-                               oninput="syncDays(this.value)" class="w-full slider-blue">
-                        <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
-                            <span>1 dia</span>
-                            <span>10 dias</span>
-                            <span>15 dias</span>
-                            <span>22 dias úteis</span>
-                        </div>
-                    </div>
+        <!-- Asset Selector Card -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">1. Escolha o Ativo Futuro</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-win" onclick="selectAsset('WIN')" class="tab-active-win py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-bold text-base">Mini Índice <span class="font-mono text-xs opacity-90">(WIN)</span></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse" id="dot-win"></span>
+              </div>
+              <span class="text-xs opacity-90 mt-1 font-mono">R$ 0,20 por ponto</span>
+            </button>
 
-                    <!-- 5. Custos Operacionais (Taxas B3 + Corretagem) -->
-                    <div class="pt-4 border-t border-slate-800">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-sm font-medium text-slate-200 block">Descontar Taxas B3 / Custos</span>
-                                <span class="text-xs text-slate-400" id="cost-description">Emolumentos + Registro (~R$ 0,50/ct giro)</span>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="toggle-costs" checked onchange="toggleCostsHandler(this.checked)" class="sr-only peer">
-                                <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                            </label>
-                        </div>
-                        
-                        <div id="cost-config-box" class="mt-3 flex items-center justify-between bg-slate-950/70 px-3 py-2 rounded-lg border border-slate-800/80">
-                            <span class="text-xs text-slate-400">Custo médio por contrato (compra+venda):</span>
-                            <div class="flex items-center gap-1">
-                                <span class="text-xs text-slate-500 font-mono">R$</span>
-                                <input type="number" id="input-cost-per-contract" value="0.50" step="0.05" min="0" 
-                                       oninput="updateCostPerContract(this.value)"
-                                       class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-right font-mono text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-                            </div>
-                        </div>
-                    </div>
+            <button id="btn-wdo" onclick="selectAsset('WDO')" class="bg-slate-900/90 hover:bg-slate-800 border-slate-700/80 text-slate-300 py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-bold text-base">Mini Dólar <span class="font-mono text-xs opacity-80">(WDO)</span></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 hidden" id="dot-wdo"></span>
+              </div>
+              <span class="text-xs opacity-75 mt-1 font-mono">R$ 10,00 por ponto</span>
+            </button>
+          </div>
 
-                </div>
+          <!-- Reverse Goal Calculator -->
+          <div class="mt-5 pt-5 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2">
+              <label for="target-monthly-input" class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                Cálculo Reverso: Qual sua Meta Mensal?
+              </label>
+              <span class="text-[11px] text-slate-400 font-mono">Opcional</span>
+            </div>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-slate-400 font-mono text-sm">R$</span>
+              <input type="number" id="target-monthly-input" placeholder="Ex: 5000 (Calcula pontos auto)" oninput="calculateFromMonthlyGoal(this.value)" class="w-full bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl py-2.5 pl-10 pr-24 text-sm font-mono text-white placeholder-slate-600 outline-none transition">
+              <button onclick="clearReverseGoal()" id="btn-clear-goal" class="hidden absolute right-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg transition">Limpar</button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.</p>
+          </div>
+        </div>
 
-                <!-- Dica de Gerenciamento de Risco -->
-                <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-start gap-3">
-                    <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="text-xs text-slate-400 leading-relaxed">
-                        <strong class="text-slate-200 block mb-0.5">Visão de Consistência:</strong>
-                        Os pontos diários representam sua <span class="text-slate-200">média líquida</span> (ganhos menos perdas). Por exemplo, se você ganha +300 pts em 3 dias e perde -150 pts em 1 dia, sua média líquida é de 187,5 pts/dia.
-                    </div>
-                </div>
+        <!-- Sliders Card -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl space-y-6">
 
+          <!-- Contracts Slider + Direct Input -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-sm font-medium text-slate-200">Quantidade de Contratos</label>
+              <div class="flex items-center bg-slate-950 border border-slate-700 focus-within:border-emerald-500 rounded-lg px-2.5 py-1">
+                <input type="number" id="contracts-number" min="1" max="500" value="2" onchange="handleDirectContractsInput(this.value)" class="w-12 bg-transparent font-mono font-bold text-emerald-400 text-sm text-right outline-none">
+                <span class="text-xs font-mono text-slate-400 ml-1" id="contracts-unit">cts</span>
+              </div>
+            </div>
+            <input type="range" id="contracts-slider" min="1" max="50" step="1" value="2" oninput="handleContractsChange(this.value)" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+              <span>1 ct</span>
+              <span>10 cts</span>
+              <span>25 cts</span>
+              <span>50+ cts</span>
+            </div>
+          </div>
+
+          <!-- Points per Day Slider + Direct Input -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-sm font-medium text-slate-200" id="points-label">Meta de Pontos / Dia</label>
+              <div class="flex items-center bg-slate-950 border border-slate-700 focus-within:border-emerald-500 rounded-lg px-2.5 py-1">
+                <input type="number" id="points-number" min="0.5" max="10000" step="any" value="150" onchange="handleDirectPointsInput(this.value)" class="w-16 bg-transparent font-mono font-bold text-emerald-400 text-sm text-right outline-none">
+                <span class="text-xs font-mono text-slate-400 ml-1">pts</span>
+              </div>
+            </div>
+            <input type="range" id="points-slider" min="10" max="1000" step="10" value="150" oninput="handlePointsChange(this.value)" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1" id="points-scale-labels">
+              <span>10 pts</span>
+              <span>250 pts</span>
+              <span>500 pts</span>
+              <span>1000 pts</span>
+            </div>
+          </div>
+
+          <!-- Trading Days Slider + Direct Input -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-sm font-medium text-slate-200">Dias Operados no Mês</label>
+              <div class="flex items-center bg-slate-950 border border-slate-700 focus-within:border-sky-500 rounded-lg px-2.5 py-1">
+                <input type="number" id="days-number" min="1" max="31" value="20" onchange="handleDirectDaysInput(this.value)" class="w-10 bg-transparent font-mono font-bold text-sky-400 text-sm text-right outline-none">
+                <span class="text-xs font-mono text-slate-400 ml-1" id="days-unit">dias</span>
+              </div>
+            </div>
+            <input type="range" id="days-slider" min="1" max="22" step="1" value="20" oninput="handleDaysChange(this.value)" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1">
+              <span>1 dia</span>
+              <span>10 dias</span>
+              <span>15 dias</span>
+              <span>22 dias úteis</span>
+            </div>
+          </div>
+
+          <!-- Operational Costs Toggle -->
+          <div class="pt-4 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-slate-200 block">Descontar Taxas B3 / Custos</span>
+                <span class="text-xs text-slate-400" id="cost-desc">Emolumentos + Registro (~R$ 0,50/ct giro)</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="costs-toggle" checked onchange="handleCostsToggle(this.checked)" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
             </div>
 
-            <!-- COLUNA DIREITA: Resultados, Gráficos e Matriz (7 colunas em telas grandes) -->
-            <div class="lg:col-span-7 space-y-6">
-                
-                <!-- Cards de Resultados em Tempo Real -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    
-                    <!-- Card: Ganho Diário -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden group hover:border-slate-700 transition">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Meta Financeira Diária</span>
-                            <span id="badge-tick-value" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                                R$ 0,40 / pt
-                            </span>
-                        </div>
-                        <div class="flex items-baseline gap-2">
-                            <h2 id="res-daily" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">
-                                R$ 59,00
-                            </h2>
-                        </div>
-                        <div class="mt-2 flex items-center justify-between text-xs">
-                            <span id="res-daily-gross" class="text-slate-400 font-mono">Bruto: R$ 60,00</span>
-                            <span id="res-daily-points-summary" class="text-emerald-400 font-medium">150 pts × 2 cts</span>
-                        </div>
-                    </div>
+            <div id="custom-cost-box" class="mt-3 flex items-center justify-between bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-xs text-slate-400">Custo médio por contrato (compra+venda):</span>
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-mono text-slate-400">R$</span>
+                <input type="number" id="cost-per-contract" step="0.05" min="0" value="0.50" oninput="handleCostValueChange(this.value)" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-right font-mono text-xs text-white outline-none focus:border-emerald-500">
+              </div>
+            </div>
+          </div>
 
-                    <!-- Card: Ganho Mensal (Destaque Principal) -->
-                    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-emerald-500/40 rounded-2xl p-5 relative overflow-hidden shadow-lg shadow-emerald-950/20">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Resultado Mensal Líquido</span>
-                            <span id="badge-days" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                                20 pregões
-                            </span>
-                        </div>
-                        <div class="flex items-baseline gap-2">
-                            <h2 id="res-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
-                                R$ 1.180,00
-                            </h2>
-        // Chave de armazenamento local no navegador
-        const STORAGE_KEY = 'b3_meta_trader_state_v1';
+        </div>
 
-        // Estado padrão inicial com perfis totalmente independentes para WIN e WDO
-        function getDefaultState() {
-            return {
-                activeAsset: 'WIN',
-                configs: {
-                    WIN: {
-                        contracts: 2,
-                        points: 150,
-                        days: 20,
-                        includeCosts: true,
-                        costPerContract: 0.50,
-                        reverseTargetMonthly: ''
-                    },
-                    WDO: {
-                        contracts: 1,
-                        points: 5,
-                        days: 20,
-                        includeCosts: true,
-                        costPerContract: 2.20,
-                        reverseTargetMonthly: ''
-                    }
-                }
-            };
+        <!-- Educational Tip Box -->
+        <div class="rounded-2xl p-4 bg-gradient-to-r from-slate-900 to-slate-850 border border-slate-800 flex gap-3.5 items-start">
+          <div class="p-2 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-white block mb-1">Visão de Consistência:</strong>
+            Os pontos diários representam sua <span class="text-emerald-400 font-semibold">média líquida</span> (ganhos menos perdas). Por exemplo, se você ganha +300 pts em 3 dias e perde -150 pts em 1 dia, sua média líquida é de 187,5 pts/dia.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Panel: Results & Analytics -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 4 KPI Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <!-- Daily Result -->
+          <div class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Meta Financeira Diária</span>
+              <span id="badge-tick-value" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">R$ 0,40 / pt</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="res-daily-net" class="text-3xl sm:text-4xl font-extrabold font-mono text-white tracking-tight">R$ 59,00</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Bruto: <strong id="res-daily-gross" class="text-slate-300 font-mono">R$ 60,00</strong></span>
+              <span id="res-daily-pts-summary" class="text-emerald-400 font-mono font-medium">150 pts × 2 cts</span>
+            </div>
+          </div>
+
+          <!-- Monthly Result -->
+          <div class="glass-card rounded-2xl p-5 relative overflow-hidden border-emerald-500/30 group">
+            <div class="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Resultado Mensal Líquido</span>
+              <span id="badge-days" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">20 pregões</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="res-monthly-net" class="text-3xl sm:text-4xl font-extrabold font-mono text-emerald-400 tracking-tight">R$ 1.180,00</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Bruto: <strong id="res-monthly-gross" class="text-slate-300 font-mono">R$ 1.200,00</strong></span>
+              <span id="res-monthly-costs" class="text-rose-400 font-mono">-R$ 20,00 taxas</span>
+            </div>
+          </div>
+
+          <!-- Annual Result (Fixed Hand) -->
+          <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Acumulado em 1 Ano (12M)</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Mão Fixa</span>
+            </div>
+            <div class="mt-3">
+              <span id="res-annual-net" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">R$ 14.160,00</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-400">
+              Total de <strong id="res-annual-pts" class="text-slate-200 font-mono">36.000 pontos</strong> no ano
+            </div>
+          </div>
+
+          <!-- Annual Result (With Scaling) -->
+          <div class="glass-card rounded-2xl p-5 relative overflow-hidden border-purple-500/30">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-purple-400">Com Escalonamento (+1 ct/trim)</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20">Juros Compostos</span>
+            </div>
+            <div class="mt-3">
+              <span id="res-annual-scaled" class="text-2xl sm:text-3xl font-extrabold font-mono text-purple-300 tracking-tight">R$ 24.780,00</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-400">
+              Terminando o ano com <strong id="res-final-contracts" class="text-purple-300 font-mono">5 contratos</strong>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Projection Chart -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Projeção de Acúmulo de Capital (12 Meses)</h2>
+              <p class="text-xs text-slate-400">Comparativo entre manter a mão fixa vs. aumentar contratos gradualmente</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span> Mão Fixa
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-3 rounded-full bg-purple-400 inline-block"></span> Escalonando
+              </span>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="projectionChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Sensitivity Matrix Table -->
+        <div class="glass-card rounded-2xl p-5 shadow-xl overflow-hidden">
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              Matriz de Referência Rápida (<span id="matrix-asset-title" class="text-emerald-400">Mini Índice WIN</span>)
+            </h2>
+            <p class="text-xs text-slate-400">Ganho Mensal Líquido cruzando Contratos × Pontos/Dia (clique em qualquer célula para aplicar)</p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400" id="matrix-header"></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60" id="matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'b3_meta_trader_state_v2';
+
+    const ASSETS = {
+      WIN: {
+        name: 'Mini Índice (WIN)',
+        short: 'WIN',
+        pointValue: 0.20,
+        defaultCost: 0.50,
+        sliderMin: 10,
+        sliderMax: 1000,
+        sliderStep: 10,
+        scaleLabels: ['10 pts', '250 pts', '500 pts', '1000 pts'],
+        matrixPoints: [50, 100, 150, 250, 400],
+        matrixContracts: [1, 2, 5, 10, 20]
+      },
+      WDO: {
+        name: 'Mini Dólar (WDO)',
+        short: 'WDO',
+        pointValue: 10.00,
+        defaultCost: 2.20,
+        sliderMin: 1,
+        sliderMax: 40,
+        sliderStep: 0.5,
+        scaleLabels: ['1 pt', '10 pts', '20 pts', '40 pts'],
+        matrixPoints: [2, 5, 10, 15, 25],
+        matrixContracts: [1, 2, 5, 10, 20]
+      }
+    };
+
+    function getDefaultState() {
+      return {
+        activeAsset: 'WIN',
+        configs: {
+          WIN: {
+            contracts: 2,
+            points: 150,
+            days: 20,
+            includeCosts: true,
+            costPerContract: 0.50,
+            reverseTargetMonthly: null
+          },
+          WDO: {
+            contracts: 1,
+            points: 5,
+            days: 20,
+            includeCosts: true,
+            costPerContract: 2.20,
+            reverseTargetMonthly: null
+          }
         }
+      };
+    }
 
-        // Carrega estado salvo no localStorage ou inicia com padrão
-        function loadSavedState() {
-            const defaults = getDefaultState();
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return defaults;
-                const parsed = JSON.parse(raw);
-                return {
-                    activeAsset: parsed.activeAsset === 'WDO' ? 'WDO' : 'WIN',
-                    configs: {
-                        WIN: { ...defaults.configs.WIN, ...(parsed.configs?.WIN || {}) },
-                        WDO: { ...defaults.configs.WDO, ...(parsed.configs?.WDO || {}) }
-                    }
-                };
-            } catch (e) {
-                return defaults;
-            }
-        }
-
-        // Salva estado atual no localStorage e exibe feedback visual sutil
-        let saveBadgeTimer = null;
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                const badge = document.getElementById('save-indicator');
-                if (badge) {
-                    badge.classList.remove('opacity-50');
-                    badge.classList.add('opacity-100');
-                    clearTimeout(saveBadgeTimer);
-                    saveBadgeTimer = setTimeout(() => {
-                        badge.classList.remove('opacity-100');
-                        badge.classList.add('opacity-50');
-                    }, 1500);
-                }
-            } catch (e) {
-                // Ignora caso o navegador bloqueie storage em modo restrito
-            }
-        }
-
-        // Estado global da aplicação
-        let appState = loadSavedState();
-
-        // Helper para acessar a configuração do ativo ativo no momento
-        function currentConfig() {
-            return appState.configs[appState.activeAsset];
-        }
-
-        let chartInstance = null;
-
-        // Formatador de Moeda Brasileira (BRL)
-        const formatBRL = (value) => {
-            return value.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
+    function loadSavedState() {
+      const defaults = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          activeAsset: parsed.activeAsset === 'WDO' ? 'WDO' : 'WIN',
+          configs: {
+            WIN: { ...defaults.configs.WIN, ...(parsed.configs?.WIN || {}) },
+            WDO: { ...defaults.configs.WDO, ...(parsed.configs?.WDO || {}) }
+          }
         };
+      } catch (e) {
+        return defaults;
+      }
+    }
 
-        // Formatador de Números
-        const formatNum = (value, decimals = 0) => {
-            return value.toLocaleString('pt-BR', {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
-            });
-        };
+    let saveBadgeTimer = null;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const badge = document.getElementById('save-indicator');
+        if (badge) {
+          badge.classList.remove('opacity-80');
+          badge.classList.add('opacity-100', 'scale-105');
+          clearTimeout(saveBadgeTimer);
+          saveBadgeTimer = setTimeout(() => {
+            badge.classList.remove('opacity-100', 'scale-105');
+            badge.classList.add('opacity-80');
+          }, 1200);
+        }
+      } catch (e) {}
+    }
 
-        // Alternar entre WIN e WDO restaurando as escolhas individuais salvas de cada ativo
-        function setAsset(assetCode, shouldSave = true) {
-            appState.activeAsset = assetCode;
-            const cfg = ASSETS[assetCode];
-            const userCfg = currentConfig();
+    let appState = loadSavedState();
+    let chartInstance = null;
 
-            // Atualiza visual dos botões
-            const btnWin = document.getElementById('btn-win');
-            const btnWdo = document.getElementById('btn-wdo');
+    function currentConfig() {
+      return appState.configs[appState.activeAsset];
+    }
 
-            if (assetCode === 'WIN') {
-                btnWin.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-900/40";
-                btnWdo.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900";
-            } else {
-                btnWdo.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-900/40";
-                btnWin.className = "flex flex-col items-center justify-center py-2.5 px-3 rounded-lg font-semibold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900";
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatNumber(value) {
+      return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    }
+
+    function selectAsset(assetKey) {
+      appState.activeAsset = assetKey;
+      saveState();
+      syncUIToCurrentAsset();
+      updateSimulation();
+    }
+
+    function syncUIToCurrentAsset() {
+      const assetKey = appState.activeAsset;
+      const asset = ASSETS[assetKey];
+      const cfg = currentConfig();
+
+      const btnWin = document.getElementById('btn-win');
+      const btnWdo = document.getElementById('btn-wdo');
+      const dotWin = document.getElementById('dot-win');
+      const dotWdo = document.getElementById('dot-wdo');
+
+      if (assetKey === 'WIN') {
+        btnWin.className = 'tab-active-win py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between';
+        btnWdo.className = 'bg-slate-900/90 hover:bg-slate-800 border-slate-700/80 text-slate-300 py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between';
+        dotWin.classList.remove('hidden');
+        dotWdo.classList.add('hidden');
+      } else {
+        btnWdo.className = 'tab-active-wdo py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between';
+        btnWin.className = 'bg-slate-900/90 hover:bg-slate-800 border-slate-700/80 text-slate-300 py-3.5 px-4 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between';
+        dotWdo.classList.remove('hidden');
+        dotWin.classList.add('hidden');
+      }
+
+      const contractsSlider = document.getElementById('contracts-slider');
+      contractsSlider.value = Math.min(cfg.contracts, 50);
+      document.getElementById('contracts-number').value = cfg.contracts;
+      document.getElementById('contracts-unit').textContent = cfg.contracts === 1 ? 'ct' : 'cts';
+
+      const pointsSlider = document.getElementById('points-slider');
+      pointsSlider.min = asset.sliderMin;
+      pointsSlider.max = asset.sliderMax;
+      pointsSlider.step = asset.sliderStep;
+      pointsSlider.value = Math.min(Math.max(cfg.points, asset.sliderMin), asset.sliderMax);
+      document.getElementById('points-number').value = cfg.points;
+
+      const labelsContainer = document.getElementById('points-scale-labels');
+      labelsContainer.innerHTML = asset.scaleLabels.map(l => `<span>${l}</span>`).join('');
+
+      const daysSlider = document.getElementById('days-slider');
+      daysSlider.value = Math.min(cfg.days, 22);
+      document.getElementById('days-number').value = cfg.days;
+      document.getElementById('days-unit').textContent = cfg.days === 1 ? 'dia' : 'dias';
+
+      document.getElementById('costs-toggle').checked = cfg.includeCosts;
+      const costInput = document.getElementById('cost-per-contract');
+      costInput.value = cfg.costPerContract.toFixed(2);
+      document.getElementById('cost-desc').textContent = `Emolumentos + Registro (~R$ ${asset.defaultCost.toFixed(2).replace('.', ',')}/ct giro)`;
+
+      const customBox = document.getElementById('custom-cost-box');
+      if (cfg.includeCosts) {
+        customBox.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        customBox.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      const goalInput = document.getElementById('target-monthly-input');
+      const btnClear = document.getElementById('btn-clear-goal');
+      if (cfg.reverseTargetMonthly && cfg.reverseTargetMonthly > 0) {
+        goalInput.value = cfg.reverseTargetMonthly;
+        btnClear.classList.remove('hidden');
+      } else {
+        goalInput.value = '';
+        btnClear.classList.add('hidden');
+      }
+    }
+
+    function handleContractsChange(val) {
+      const cfg = currentConfig();
+      cfg.contracts = Math.max(1, parseInt(val) || 1);
+      document.getElementById('contracts-number').value = cfg.contracts;
+      document.getElementById('contracts-unit').textContent = cfg.contracts === 1 ? 'ct' : 'cts';
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function handleDirectContractsInput(val) {
+      const cfg = currentConfig();
+      const parsed = Math.max(1, parseInt(val) || 1);
+      cfg.contracts = parsed;
+      document.getElementById('contracts-number').value = parsed;
+      document.getElementById('contracts-slider').value = Math.min(parsed, 50);
+      document.getElementById('contracts-unit').textContent = parsed === 1 ? 'ct' : 'cts';
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function handlePointsChange(val) {
+      const cfg = currentConfig();
+      cfg.points = parseFloat(val);
+      cfg.reverseTargetMonthly = null;
+      document.getElementById('points-number').value = cfg.points;
+      document.getElementById('target-monthly-input').value = '';
+      document.getElementById('btn-clear-goal').classList.add('hidden');
+      saveState();
+      updateSimulation();
+    }
+
+    function handleDirectPointsInput(val) {
+      const asset = ASSETS[appState.activeAsset];
+      const cfg = currentConfig();
+      const parsed = Math.max(0.5, parseFloat(val) || asset.sliderMin);
+      cfg.points = parsed;
+      cfg.reverseTargetMonthly = null;
+      document.getElementById('points-number').value = parsed;
+      document.getElementById('points-slider').value = Math.min(Math.max(parsed, asset.sliderMin), asset.sliderMax);
+      document.getElementById('target-monthly-input').value = '';
+      document.getElementById('btn-clear-goal').classList.add('hidden');
+      saveState();
+      updateSimulation();
+    }
+
+    function handleDaysChange(val) {
+      const cfg = currentConfig();
+      cfg.days = Math.max(1, parseInt(val) || 1);
+      document.getElementById('days-number').value = cfg.days;
+      document.getElementById('days-unit').textContent = cfg.days === 1 ? 'dia' : 'dias';
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function handleDirectDaysInput(val) {
+      const cfg = currentConfig();
+      const parsed = Math.min(31, Math.max(1, parseInt(val) || 1));
+      cfg.days = parsed;
+      document.getElementById('days-number').value = parsed;
+      document.getElementById('days-slider').value = Math.min(parsed, 22);
+      document.getElementById('days-unit').textContent = parsed === 1 ? 'dia' : 'dias';
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function handleCostsToggle(checked) {
+      const cfg = currentConfig();
+      cfg.includeCosts = checked;
+      const customBox = document.getElementById('custom-cost-box');
+      if (checked) {
+        customBox.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        customBox.classList.add('opacity-40', 'pointer-events-none');
+      }
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function handleCostValueChange(val) {
+      const cfg = currentConfig();
+      cfg.costPerContract = Math.max(0, parseFloat(val) || 0);
+      if (cfg.reverseTargetMonthly) {
+        recalculatePointsFromReverseGoal();
+      } else {
+        saveState();
+        updateSimulation();
+      }
+    }
+
+    function calculateFromMonthlyGoal(val) {
+      const cfg = currentConfig();
+      const goal = parseFloat(val);
+      const btnClear = document.getElementById('btn-clear-goal');
+
+      if (!goal || goal <= 0) {
+        cfg.reverseTargetMonthly = null;
+        btnClear.classList.add('hidden');
+        saveState();
+        return;
+      }
+
+      cfg.reverseTargetMonthly = goal;
+      btnClear.classList.remove('hidden');
+      recalculatePointsFromReverseGoal();
+    }
+
+    function recalculatePointsFromReverseGoal() {
+      const asset = ASSETS[appState.activeAsset];
+      const cfg = currentConfig();
+      const goal = cfg.reverseTargetMonthly;
+      if (!goal || goal <= 0) return;
+
+      const monthlyCost = cfg.includeCosts ? (cfg.contracts * cfg.costPerContract * cfg.days) : 0;
+      const requiredGrossMonthly = goal + monthlyCost;
+      const requiredDailyGross = requiredGrossMonthly / cfg.days;
+      const valuePerPointTotal = cfg.contracts * asset.pointValue;
+
+      let requiredPoints = requiredDailyGross / valuePerPointTotal;
+      if (appState.activeAsset === 'WIN') {
+        requiredPoints = Math.ceil(requiredPoints / 5) * 5;
+      } else {
+        requiredPoints = Math.ceil(requiredPoints * 2) / 2;
+      }
+
+      cfg.points = requiredPoints;
+      const slider = document.getElementById('points-slider');
+      slider.value = Math.min(Math.max(requiredPoints, asset.sliderMin), asset.sliderMax);
+      document.getElementById('points-number').value = requiredPoints;
+
+      saveState();
+      updateSimulation();
+    }
+
+    function clearReverseGoal() {
+      const cfg = currentConfig();
+      cfg.reverseTargetMonthly = null;
+      document.getElementById('target-monthly-input').value = '';
+      document.getElementById('btn-clear-goal').classList.add('hidden');
+      saveState();
+    }
+
+    function applyQuickGoal(amount) {
+      const input = document.getElementById('target-monthly-input');
+      input.value = amount;
+      calculateFromMonthlyGoal(amount);
+    }
+
+    function applyMatrixCell(contracts, points) {
+      const asset = ASSETS[appState.activeAsset];
+      const cfg = currentConfig();
+      cfg.reverseTargetMonthly = null;
+      document.getElementById('target-monthly-input').value = '';
+      document.getElementById('btn-clear-goal').classList.add('hidden');
+
+      cfg.contracts = contracts;
+      cfg.points = points;
+
+      document.getElementById('contracts-slider').value = Math.min(contracts, 50);
+      document.getElementById('contracts-number').value = contracts;
+      document.getElementById('contracts-unit').textContent = contracts === 1 ? 'ct' : 'cts';
+
+      document.getElementById('points-slider').value = Math.min(Math.max(points, asset.sliderMin), asset.sliderMax);
+      document.getElementById('points-number').value = points;
+
+      saveState();
+      updateSimulation();
+    }
+
+    function resetAllConfigs() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = getDefaultState();
+      saveState();
+      syncUIToCurrentAsset();
+      updateSimulation();
+    }
+
+    function updateSimulation() {
+      const asset = ASSETS[appState.activeAsset];
+      const cfg = currentConfig();
+
+      const valuePerPointTotal = cfg.contracts * asset.pointValue;
+      const dailyGross = cfg.points * valuePerPointTotal;
+      const dailyCost = cfg.includeCosts ? (cfg.contracts * cfg.costPerContract) : 0;
+      const dailyNet = dailyGross - dailyCost;
+
+      const monthlyGross = dailyGross * cfg.days;
+      const monthlyCost = dailyCost * cfg.days;
+      const monthlyNet = dailyNet * cfg.days;
+
+      const annualNet = monthlyNet * 12;
+      const annualPoints = cfg.points * cfg.days * 12;
+
+      let scaledAnnualTotal = 0;
+      const fixedSeries = [];
+      const scaledSeries = [];
+      const monthLabels = [];
+
+      for (let m = 1; m <= 12; m++) {
+        monthLabels.push(`Mês ${m}`);
+        fixedSeries.push(monthlyNet * m);
+
+        const quarterBonus = Math.floor((m - 1) / 3);
+        const currentContracts = cfg.contracts + quarterBonus;
+        const mGross = cfg.points * (currentContracts * asset.pointValue) * cfg.days;
+        const mCost = cfg.includeCosts ? (currentContracts * cfg.costPerContract * cfg.days) : 0;
+        const mNet = mGross - mCost;
+
+        scaledAnnualTotal += mNet;
+        scaledSeries.push(scaledAnnualTotal);
+      }
+
+      const finalContracts = cfg.contracts + 3;
+
+      document.getElementById('badge-tick-value').textContent = `${formatBRL(valuePerPointTotal)} / pt`;
+      document.getElementById('res-daily-net').textContent = formatBRL(dailyNet);
+      document.getElementById('res-daily-net').className = `text-3xl sm:text-4xl font-extrabold font-mono tracking-tight ${dailyNet >= 0 ? 'text-white' : 'text-rose-400'}`;
+      document.getElementById('res-daily-gross').textContent = formatBRL(dailyGross);
+      document.getElementById('res-daily-pts-summary').textContent = `${formatNumber(cfg.points)} pts × ${cfg.contracts} ${cfg.contracts === 1 ? 'ct' : 'cts'}`;
+
+      document.getElementById('badge-days').textContent = `${cfg.days} ${cfg.days === 1 ? 'pregão' : 'pregões'}`;
+      document.getElementById('res-monthly-net').textContent = formatBRL(monthlyNet);
+      document.getElementById('res-monthly-net').className = `text-3xl sm:text-4xl font-extrabold font-mono tracking-tight ${monthlyNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('res-monthly-gross').textContent = formatBRL(monthlyGross);
+      document.getElementById('res-monthly-costs').textContent = cfg.includeCosts ? `-${formatBRL(monthlyCost)} taxas` : 'Taxas isentas';
+
+      document.getElementById('res-annual-net').textContent = formatBRL(annualNet);
+      document.getElementById('res-annual-pts').textContent = `${formatNumber(annualPoints)} pontos`;
+
+      document.getElementById('res-annual-scaled').textContent = formatBRL(scaledAnnualTotal);
+      document.getElementById('res-final-contracts').textContent = `${finalContracts} contratos`;
+
+      renderChart(monthLabels, fixedSeries, scaledSeries);
+      renderMatrix(asset, cfg);
+    }
+
+    function renderMatrix(asset, cfg) {
+      document.getElementById('matrix-asset-title').textContent = asset.name;
+      document.getElementById('matrix-asset-title').className = appState.activeAsset === 'WIN' ? 'text-emerald-400' : 'text-sky-400';
+
+      const header = document.getElementById('matrix-header');
+      header.innerHTML = `<th class="py-2.5 px-3 text-slate-500 font-semibold">CTS \\ PTS/DIA</th>` +
+        asset.matrixPoints.map(p => `<th class="py-2.5 px-3 text-right">${p} pts</th>`).join('');
+
+      const body = document.getElementById('matrix-body');
+      body.innerHTML = asset.matrixContracts.map(c => {
+        const isCurrentContract = c === cfg.contracts;
+        const rowCells = asset.matrixPoints.map(p => {
+          const gross = p * (c * asset.pointValue) * cfg.days;
+          const cost = cfg.includeCosts ? (c * cfg.costPerContract * cfg.days) : 0;
+          const net = gross - cost;
+          const isSelected = (c === cfg.contracts && p === cfg.points);
+
+          return `<td onclick="applyMatrixCell(${c}, ${p})" class="py-2.5 px-3 text-right cursor-pointer transition rounded ${isSelected ? 'bg-emerald-500/20 text-emerald-300 font-bold ring-1 ring-emerald-500/50' : 'hover:bg-slate-800/80 text-slate-300'}">
+            ${formatBRL(net)}
+          </td>`;
+        }).join('');
+
+        return `<tr class="${isCurrentContract ? 'bg-slate-800/30' : ''}">
+          <td class="py-2.5 px-3 font-semibold ${isCurrentContract ? 'text-emerald-400' : 'text-slate-400'}">${c} ${c === 1 ? 'ct' : 'cts'}</td>
+          ${rowCells}
+        </tr>`;
+      }).join('');
+    }
+
+    function renderChart(labels, fixedData, scaledData) {
+      const ctx = document.getElementById('projectionChart').getContext('2d');
+
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = fixedData;
+        chartInstance.data.datasets[1].data = scaledData;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Mão Fixa',
+              data: fixedData,
+              borderColor: '#34d399',
+              backgroundColor: 'rgba(52, 211, 153, 0.12)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#10b981',
+              pointRadius: 3,
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Escalonando (+1 ct/trim)',
+              data: scaledData,
+              borderColor: '#c084fc',
+              backgroundColor: 'rgba(192, 132, 252, 0.08)',
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              pointBackgroundColor: '#a855f7',
+              pointRadius: 3,
+              fill: true,
+              tension: 0.3
             }
-
-            // Atualiza limites do slider e input de pontos para o ativo selecionado
-            const sliderPoints = document.getElementById('slider-points');
-            const inputPoints = document.getElementById('input-points');
-            
-            sliderPoints.min = cfg.minPoints;
-            sliderPoints.max = cfg.maxPoints;
-            sliderPoints.step = cfg.stepPoints;
-            inputPoints.min = cfg.minPoints;
-            inputPoints.step = cfg.stepPoints;
-
-            // Atualiza labels de escala
-            const labelsContainer = document.getElementById('points-scale-labels');
-            labelsContainer.innerHTML = cfg.scaleLabels.map(l => `<span>${l}</span>`).join('');
-
-            // Restaura contratos, dias e custos salvos especificamente para este ativo
-            document.getElementById('input-contracts').value = userCfg.contracts;
-            document.getElementById('slider-contracts').value = Math.min(userCfg.contracts, 50);
-
-            document.getElementById('input-days').value = userCfg.days;
-            document.getElementById('slider-days').value = Math.min(userCfg.days, 22);
-
-            document.getElementById('toggle-costs').checked = userCfg.includeCosts;
-            document.getElementById('input-cost-per-contract').value = Number(userCfg.costPerContract).toFixed(2);
-            document.getElementById('cost-description').textContent = `Emolumentos + Registro (~${formatBRL(cfg.defaultCost)}/ct giro)`;
-
-            // Restaura pontos e eventual meta reversa salva deste ativo
-            const savedTarget = userCfg.reverseTargetMonthly;
-            document.getElementById('input-target-monthly').value = savedTarget || '';
-
-            if (savedTarget && parseFloat(savedTarget) > 0) {
-                handleReverseGoal(savedTarget, false);
-            } else {
-                clearReverseUIOnly();
-                document.getElementById('input-points').value = userCfg.points;
-                document.getElementById('slider-points').value = Math.min(userCfg.points, cfg.maxPoints);
-                calculateAll();
-            }
-
-            if (shouldSave) saveState();
-        }
-
-        // Sincronizar Contratos (salvo apenas no ativo atual)
-        function syncContracts(val) {
-            const userCfg = currentConfig();
-            let num = parseInt(val);
-            if (isNaN(num) || num < 1) num = 1;
-            if (num > 500) num = 500;
-            
-            userCfg.contracts = num;
-            document.getElementById('input-contracts').value = num;
-            document.getElementById('slider-contracts').value = Math.min(num, 50);
-
-            // Se modo reverso estiver ativo neste ativo, recalcula os pontos necessários para a nova qtde de contratos
-            if (userCfg.reverseTargetMonthly && parseFloat(userCfg.reverseTargetMonthly) > 0) {
-                handleReverseGoal(userCfg.reverseTargetMonthly, true);
-            } else {
-                calculateAll();
-                saveState();
-            }
-        }
-
-        // Sincronizar Pontos (salvo apenas no ativo atual)
-        function syncPoints(val, clearReverse = false, shouldSave = true) {
-            const cfg = ASSETS[appState.activeAsset];
-            const userCfg = currentConfig();
-            let num = parseFloat(val);
-            if (isNaN(num) || num < 0) num = 0;
-
-            userCfg.points = num;
-            document.getElementById('input-points').value = num;
-            document.getElementById('slider-points').value = Math.min(num, cfg.maxPoints);
-
-            if (clearReverse) {
-                userCfg.reverseTargetMonthly = '';
-                clearReverseUIOnly();
-            }
-
-            calculateAll();
-            if (shouldSave) saveState();
-        }
-
-        // Sincronizar Dias (salvo apenas no ativo atual)
-        function syncDays(val) {
-            const userCfg = currentConfig();
-            let num = parseInt(val);
-            if (isNaN(num) || num < 1) num = 1;
-            if (num > 23) num = 23;
-
-            userCfg.days = num;
-            document.getElementById('input-days').value = num;
-            document.getElementById('slider-days').value = Math.min(num, 22);
-
-            if (userCfg.reverseTargetMonthly && parseFloat(userCfg.reverseTargetMonthly) > 0) {
-                handleReverseGoal(userCfg.reverseTargetMonthly, true);
-            } else {
-                calculateAll();
-                saveState();
-            }
-        }
-
-        // Alternar custos operacionais (salvo apenas no ativo atual)
-        function toggleCostsHandler(isChecked) {
-            const userCfg = currentConfig();
-            userCfg.includeCosts = isChecked;
-
-            if (userCfg.reverseTargetMonthly && parseFloat(userCfg.reverseTargetMonthly) > 0) {
-                handleReverseGoal(userCfg.reverseTargetMonthly, true);
-            } else {
-                calculateAll();
-                saveState();
-            }
-        }
-
-        // Atualizar valor de custo por contrato (salvo apenas no ativo atual)
-        function updateCostPerContract(val) {
-            const userCfg = currentConfig();
-            userCfg.costPerContract = parseFloat(val) || 0;
-
-            if (userCfg.reverseTargetMonthly && parseFloat(userCfg.reverseTargetMonthly) > 0) {
-                handleReverseGoal(userCfg.reverseTargetMonthly, true);
-            } else {
-                calculateAll();
-                saveState();
-            }
-        }
-
-        // Limpa apenas a interface visual da meta reversa
-        function clearReverseUIOnly() {
-            document.getElementById('input-target-monthly').value = '';
-            document.getElementById('btn-clear-goal').classList.add('hidden');
-            document.getElementById('reverse-hint').textContent = 'Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.';
-            document.getElementById('reverse-hint').className = 'text-[11px] text-slate-400 mt-1.5';
-        }
-
-        // Cálculo Reverso: Usuário informa Meta Mensal em R$ para o ativo ativo
-        function handleReverseGoal(targetMonthlyVal, shouldSave = true) {
-            const userCfg = currentConfig();
-            const targetMonthly = parseFloat(targetMonthlyVal);
-            const clearBtn = document.getElementById('btn-clear-goal');
-            const hint = document.getElementById('reverse-hint');
-
-            if (isNaN(targetMonthly) || targetMonthly <= 0) {
-                userCfg.reverseTargetMonthly = '';
-                clearBtn.classList.add('hidden');
-                hint.textContent = 'Digite quanto quer ganhar no mês e ajustaremos os pontos/dia para você.';
-                hint.className = 'text-[11px] text-slate-400 mt-1.5';
-                if (shouldSave) saveState();
-                return;
-            }
-
-            userCfg.reverseTargetMonthly = targetMonthly;
-            clearBtn.classList.remove('hidden');
-
-            const cfg = ASSETS[appState.activeAsset];
-            const costPerCt = userCfg.includeCosts ? (parseFloat(userCfg.costPerContract) || 0) : 0;
-
-            // Meta diária líquida necessária
-            const requiredDailyNet = targetMonthly / userCfg.days;
-            // Custo diário total
-            const dailyCost = userCfg.contracts * costPerCt;
-            // Meta diária bruta necessária
-            const requiredDailyGross = requiredDailyNet + dailyCost;
-            // Valor financeiro de 1 ponto com a quantidade de contratos atual
-            const financialPerPoint = userCfg.contracts * cfg.pointValue;
-
-            // Pontos necessários por dia
-            let requiredPoints = requiredDailyGross / financialPerPoint;
-            // Arredonda conforme o passo do ativo (0.5 para WDO, inteiro para WIN)
-            requiredPoints = appState.activeAsset === 'WDO' 
-                ? Math.ceil(requiredPoints * 2) / 2 
-                : Math.ceil(requiredPoints);
-
-            syncPoints(requiredPoints, false, false);
-
-            hint.innerHTML = `Para buscar <strong class="text-amber-300">${formatBRL(targetMonthly)}/mês</strong> com <strong class="text-white">${userCfg.contracts} ct(s)</strong>, você precisa de <strong class="text-emerald-400">${formatNum(requiredPoints, appState.activeAsset === 'WDO' ? 1 : 0)} pts/dia</strong>.`;
-            hint.className = 'text-[11px] text-slate-300 mt-1.5';
-
-            if (shouldSave) saveState();
-        }
-
-        function clearReverseGoal() {
-            currentConfig().reverseTargetMonthly = '';
-            clearReverseUIOnly();
-            saveState();
-        }
-
-        // Aplicar presets rápidos do cabeçalho no ativo atual
-        function applyPreset(monthlyTarget) {
-            document.getElementById('input-target-monthly').value = monthlyTarget;
-            handleReverseGoal(monthlyTarget, true);
-        }
-
-        // Restaurar todas as configurações padrão (WIN e WDO)
-        function resetDefaults() {
-            localStorage.removeItem(STORAGE_KEY);
-            appState = getDefaultState();
-            setAsset(appState.activeAsset, true);
-        }
-
-        // Motor Principal de Cálculo e Atualização da UI
-        function calculateAll() {
-            const cfg = ASSETS[appState.activeAsset];
-            const userCfg = currentConfig();
-
-            // Mostrar/esconder caixa de configuração de custo
-            const costBox = document.getElementById('cost-config-box');
-            costBox.style.opacity = userCfg.includeCosts ? '1' : '0.4';
-            document.getElementById('input-cost-per-contract').disabled = !userCfg.includeCosts;
-
-            // Cálculos Base usando a configuração independente do ativo atual
-            const tickTotalValue = userCfg.contracts * cfg.pointValue;
-            const dailyGross = userCfg.points * tickTotalValue;
-            const dailyCost = userCfg.includeCosts ? (userCfg.contracts * userCfg.costPerContract) : 0;
-            const dailyNet = dailyGross - dailyCost;
-
-            const monthlyGross = dailyGross * userCfg.days;
-            const monthlyCost = dailyCost * userCfg.days;
-            const monthlyNet = dailyNet * userCfg.days;
-
-            const yearlyNetFixed = monthlyNet * 12;
-            const yearlyPoints = userCfg.points * userCfg.days * 12;
-
-            // Cálculo com Escalonamento (+1 contrato a cada trimestre)
-            let yearlyScaled = 0;
-            let monthlyArrayFixed = [];
-            let monthlyArrayScaled = [];
-            let accFixed = 0;
-            let accScaled = 0;
-
-            for (let m = 1; m <= 12; m++) {
-                // Mão fixa
-                accFixed += monthlyNet;
-                monthlyArrayFixed.push(accFixed);
-
-                // Escalonamento trimestral (+1 contrato a cada 3 meses)
-                const bonusContracts = Math.floor((m - 1) / 3);
-                const currentContracts = userCfg.contracts + bonusContracts;
-                const mGross = userCfg.points * (currentContracts * cfg.pointValue) * userCfg.days;
-                const mCost = userCfg.includeCosts ? (currentContracts * userCfg.costPerContract * userCfg.days) : 0;
-                const mNet = mGross - mCost;
-
-                accScaled += mNet;
-                monthlyArrayScaled.push(accScaled);
-            }
-            yearlyScaled = accScaled;
-
-            // Atualização dos Cards de Resultado
-            const ptsDecimals = appState.activeAsset === 'WDO' ? 1 : 0;
-            
-            document.getElementById('badge-tick-value').textContent = `${formatBRL(tickTotalValue)} / pt`;
-            document.getElementById('res-daily').textContent = formatBRL(dailyNet);
-            document.getElementById('res-daily').className = `text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${dailyNet >= 0 ? 'text-white' : 'text-rose-400'}`;
-            document.getElementById('res-daily-gross').textContent = `Bruto: ${formatBRL(dailyGross)}`;
-            document.getElementById('res-daily-points-summary').textContent = `${formatNum(userCfg.points, ptsDecimals)} pts × ${userCfg.contracts} ct${userCfg.contracts > 1 ? 's' : ''}`;
-
-            document.getElementById('badge-days').textContent = `${userCfg.days} pregões`;
-            document.getElementById('res-monthly').textContent = formatBRL(monthlyNet);
-            document.getElementById('res-monthly').className = `text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${monthlyNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            document.getElementById('res-monthly-gross').textContent = `Bruto: ${formatBRL(monthlyGross)}`;
-            document.getElementById('res-monthly-costs').textContent = userCfg.includeCosts ? `-${formatBRL(monthlyCost)} taxas` : 'Taxas isentas';
-
-            document.getElementById('res-yearly').textContent = formatBRL(yearlyNetFixed);
-            document.getElementById('res-yearly-points').textContent = `Total de ${formatNum(yearlyPoints, ptsDecimals)} pontos no ano`;
-
-            document.getElementById('res-yearly-scaled').textContent = formatBRL(yearlyScaled);
-            document.getElementById('res-scaled-desc').textContent = `Terminando o ano com ${userCfg.contracts + 3} contratos`;
-
-            // Atualiza Gráfico e Matriz
-            updateChart(monthlyArrayFixed, monthlyArrayScaled);
-            updateSensitivityMatrix();
-        }
-
-        // Renderizar / Atualizar Gráfico Chart.js
-        function updateChart(dataFixed, dataScaled) {
-            const ctx = document.getElementById('growthChart').getContext('2d');
-            const labels = ['Mês 1', 'Mês 2', 'Mês 3', 'Mês 4', 'Mês 5', 'Mês 6', 'Mês 7', 'Mês 8', 'Mês 9', 'Mês 10', 'Mês 11', 'Mês 12'];
-
-            if (chartInstance) {
-                chartInstance.data.datasets[0].data = dataFixed;
-                chartInstance.data.datasets[1].data = dataScaled;
-                chartInstance.update();
-                return;
-            }
-
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Mão Fixa',
-                            data: dataFixed,
-                            borderColor: '#10b981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                            borderWidth: 2.5,
-                            pointBackgroundColor: '#10b981',
-                            pointBorderColor: '#0f172a',
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                            fill: true,
-                            tension: 0.3
-                        },
-                        {
-                            label: 'Escalonando (+1 ct/trim)',
-                            data: dataScaled,
-                            borderColor: '#a855f7',
-                            backgroundColor: 'rgba(168, 85, 247, 0.05)',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointBackgroundColor: '#a855f7',
-                            pointBorderColor: '#0f172a',
-                            pointRadius: 3,
-                            pointHoverRadius: 5,
-                            fill: false,
-                            tension: 0.3
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            backgroundColor: '#0f172a',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#cbd5e1',
-                            borderColor: '#334155',
-                            borderWidth: 1,
-                            padding: 10,
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: ${formatBRL(context.parsed.y)}`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: {
-                                color: 'rgba(30, 41, 59, 0.5)',
-                                drawBorder: false
-                            },
-                            ticks: {
-                                color: '#64748b',
-                                font: { family: 'JetBrains Mono', size: 11 }
-                            }
-                        },
-                        y: {
-                            grid: {
-                                color: 'rgba(30, 41, 59, 0.5)',
-                                drawBorder: false
-                            },
-                            ticks: {
-                                color: '#64748b',
-                                font: { family: 'JetBrains Mono', size: 11 },
-                                callback: function(value) {
-                                    if (Math.abs(value) >= 1000) {
-                                        return 'R$ ' + (value / 1000).toFixed(0) + 'k';
-                                    }
-                                    return 'R$ ' + value;
-                                }
-                            }
-                        }
-                    }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              titleColor: '#f8fafc',
+              bodyColor: '#cbd5e1',
+              borderColor: '#334155',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function(context) {
+                  return `${context.dataset.label}: ${formatBRL(context.parsed.y)}`;
                 }
-            });
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(51, 65, 85, 0.3)' },
+              ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            y: {
+              grid: { color: 'rgba(51, 65, 85, 0.3)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: function(value) {
+                  if (Math.abs(value) >= 1000) {
+                    return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                  }
+                  return 'R$ ' + value;
+                }
+              }
+            }
+          }
         }
+      });
+    }
 
-        // Atualizar Matriz de Sensibilidade (Contratos x Pontos)
-        function updateSensitivityMatrix() {
-            const cfg = ASSETS[appState.activeAsset];
-            const userCfg = currentConfig();
-            document.getElementById('matrix-asset-label').textContent = `${cfg.name} (${cfg.code})`;
-
-            const headerEl = document.getElementById('matrix-header');
-            const bodyEl = document.getElementById('matrix-body');
-
-            // Cabeçalho: Pontos por dia
-            let headerHTML = `<th class="py-2.5 px-2 text-slate-500 font-semibold">Cts \\ Pts/Dia</th>`;
-            cfg.matrixPoints.forEach(pts => {
-                const isSelectedPts = Math.abs(userCfg.points - pts) < 0.01;
-                headerHTML += `<th class="py-2.5 px-2 text-right ${isSelectedPts ? 'text-emerald-400 font-bold' : ''}">${pts} pts</th>`;
-            });
-            headerEl.innerHTML = headerHTML;
-
-            // Linhas: Contratos
-            let bodyHTML = '';
-            cfg.matrixContracts.forEach(cts => {
-                const isSelectedCts = userCfg.contracts === cts;
-                bodyHTML += `<tr class="hover:bg-slate-800/40 transition">`;
-                bodyHTML += `<td class="py-2.5 px-2 font-semibold ${isSelectedCts ? 'text-emerald-400' : 'text-slate-300'}">${cts} ct${cts > 1 ? 's' : ''}</td>`;
-
-                cfg.matrixPoints.forEach(pts => {
-                    const gross = pts * (cts * cfg.pointValue) * userCfg.days;
-                    const cost = userCfg.includeCosts ? (cts * userCfg.costPerContract * userCfg.days) : 0;
-                    const net = gross - cost;
-
-                    const isExactMatch = isSelectedCts && Math.abs(userCfg.points - pts) < 0.01;
-                    const cellClasses = isExactMatch 
-                        ? 'bg-emerald-500/20 text-emerald-300 font-bold ring-1 ring-emerald-500/50 rounded' 
-                        : (net > 0 ? 'text-slate-300 hover:text-emerald-400' : 'text-rose-400');
-
-                    bodyHTML += `
-                        <td onclick="applyMatrixCell(${cts}, ${pts})" 
-                            title="Clique para simular ${cts} contrato(s) fazendo ${pts} pts/dia"
-                            class="py-2.5 px-2 text-right cursor-pointer transition ${cellClasses}">
-                            ${formatBRL(net)}
-                        </td>`;
-                });
-
-                bodyHTML += `</tr>`;
-            });
-
-            bodyEl.innerHTML = bodyHTML;
-        }
-
-        // Aplicar valores ao clicar em uma célula da matriz
-        function applyMatrixCell(cts, pts) {
-            clearReverseGoal();
-            syncContracts(cts);
-            syncPoints(pts, true, true);
-        }
-
-        // Inicialização ao carregar a página restaurando o último ativo usado
-        window.onload = function() {
-            setAsset(appState.activeAsset, false);
-        };
-    </script>
+    syncUIToCurrentAsset();
+    updateSimulation();
+  </script>
 </body>
 </html>
